@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Washington County Fire Dashboard</title>
+
+<style>
+body{
+background:#111;
+color:white;
+font-family:Arial;
+margin:0;
+padding:20px;
+}
+
+h1{
+text-align:center;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.card{
+background:#222;
+padding:20px;
+border-radius:10px;
+}
+
+iframe{
+width:100%;
+height:500px;
+border:none;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Washington County Fire Dashboard</h1>
+
+<div class="grid">
+
+<div class="card">
+<h2>Current Conditions</h2>
+
+<div id="temp">Loading...</div>
+<div id="humidity"></div>
+<div id="wind"></div>
+
+</div>
+
+<div class="card">
+<h2>Fire Danger</h2>
+<div id="danger">Calculating...</div>
+</div>
+
+</div>
+
+<h2>Radar</h2>
+
+<iframe
+src="https://embed.windy.com/embed2.html?lat=37.94&lon=-90.79&zoom=8&level=surface&overlay=radar">
+</iframe>
+
+<script>
+
+async function loadWeather(){
+
+const url=
+"https://api.open-meteo.com/v1/forecast?latitude=37.94&longitude=-90.79&current=temperature_2m,relative_humidity_2m,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph";
+
+const r=await fetch(url);
+const d=await r.json();
+
+const t=d.current.temperature_2m;
+const h=d.current.relative_humidity_2m;
+const w=d.current.wind_speed_10m;
+
+document.getElementById("temp").innerHTML=
+"Temperature: "+t+"°F";
+
+document.getElementById("humidity").innerHTML=
+"Humidity: "+h+"%";
+
+document.getElementById("wind").innerHTML=
+"Wind: "+w+" mph";
+
+let score=(100-h)+(w*2);
+
+let danger="LOW";
+
+if(score>40) danger="MODERATE";
+if(score>70) danger="HIGH";
+if(score>100) danger="EXTREME";
+
+document.getElementById("danger").innerHTML=
+danger;
+
+}
+
+loadWeather();
+setInterval(loadWeather,300000);
+
+</script>
+
+</body>
+</html>
